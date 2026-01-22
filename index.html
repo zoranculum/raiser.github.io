@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="hr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Dnevni Tracker Povišice 📊</title>
+    <style>
+        :root {
+            --bg-primary: #0f0f1a;
+            --bg-secondary: #1a1a2e;
+            --bg-card: #16213e;
+            --accent-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --danger-gradient: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            --success-gradient: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            --warning-gradient: linear-gradient(135deg, #f2994a 0%, #f2c94c 100%);
+            --text-primary: #ffffff;
+            --text-secondary: #a0a0b0;
+            --border-radius: 20px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            min-height: 100dvh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 30px 25px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .progress-bar-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50px;
+            height: 8px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent-gradient);
+            border-radius: 50px;
+            transition: width 0.5s ease;
+        }
+
+        .step-indicator {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-bottom: 25px;
+        }
+
+        .question {
+            display: none;
+        }
+
+        .question.active {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.95);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .question h2 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            line-height: 1.4;
+            text-align: center;
+        }
+
+        .question h2 .emoji {
+            display: block;
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-btn {
+            background: var(--bg-secondary);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 18px 20px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .option-btn:hover {
+            border-color: rgba(102, 126, 234, 0.5);
+            transform: translateX(5px);
+        }
+
+        .option-btn:active {
+            transform: scale(0.98);
+        }
+
+        .option-btn .points {
+            margin-left: auto;
+            font-size: 0.8rem;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .option-btn.positive .points {
+            background: rgba(56, 239, 125, 0.2);
+            color: #38ef7d;
+        }
+
+        .option-btn.negative .points {
+            background: rgba(245, 87, 108, 0.2);
+            color: #f5576c;
+        }
+
+        .option-btn.neutral .points {
+            background: rgba(242, 201, 76, 0.2);
+            color: #f2c94c;
+        }
+
+        /* Results Screen */
+        .results {
+            display: none;
+        }
+
+        .results.active {
+            display: block;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .results-header .emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .results-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+        }
+
+        .results-header p {
+            color: var(--text-secondary);
+        }
+
+        .mega-progress {
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .mega-progress-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 0.85rem;
+        }
+
+        .mega-progress-labels .low {
+            color: #f5576c;
+        }
+
+        .mega-progress-labels .high {
+            color: #38ef7d;
+        }
+
+        .mega-progress-bar {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            height: 40px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .mega-progress-fill {
+            height: 100%;
+            border-radius: 15px;
+            transition: width 1s ease, background 0.5s ease;
+            display: flex;
+            align-items: center;
+            justify-content: flex-end;
+            padding-right: 15px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            min-width: 60px;
+        }
+
+        .mega-progress-fill.danger {
+            background: var(--danger-gradient);
+        }
+
+        .mega-progress-fill.warning {
+            background: var(--warning-gradient);
+        }
+
+        .mega-progress-fill.good {
+            background: var(--success-gradient);
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            font-size: 1.1rem;
+        }
+
+        .status-message.otkaz {
+            background: rgba(245, 87, 108, 0.15);
+            border: 1px solid rgba(245, 87, 108, 0.3);
+            color: #f5576c;
+        }
+
+        .status-message.warning {
+            background: rgba(242, 201, 76, 0.15);
+            border: 1px solid rgba(242, 201, 76, 0.3);
+            color: #f2c94c;
+        }
+
+        .status-message.ok {
+            background: rgba(56, 239, 125, 0.15);
+            border: 1px solid rgba(56, 239, 125, 0.3);
+            color: #38ef7d;
+        }
+
+        .daily-score {
+            text-align: center;
+            margin-top: 25px;
+            padding: 20px;
+            background: var(--bg-secondary);
+            border-radius: 15px;
+        }
+
+        .daily-score h3 {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .daily-score .score {
+            font-size: 2rem;
+            font-weight: bold;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .stat-box {
+            background: var(--bg-secondary);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-box .label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 5px;
+        }
+
+        .stat-box .value {
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            width: 100%;
+            margin-top: 25px;
+            padding: 15px;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+
+        .already-done {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .already-done .emoji {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .already-done p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            opacity: 0.6;
+        }
+
+        /* Confetti */
+        .confetti {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1000;
+            overflow: hidden;
+        }
+
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(0) rotateZ(0);
+                opacity: 1;
+            }
+
+            100% {
+                transform: translateY(100vh) rotateZ(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal {
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 35px 30px;
+            max-width: 320px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.3s ease;
+        }
+
+        .modal-emoji {
+            font-size: 4rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-text {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 25px;
+            color: var(--text-primary);
+        }
+
+        .modal-btn {
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 12px;
+            padding: 14px 40px;
+            color: white;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .modal-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .modal-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="card">
+            <!-- Form Section -->
+            <div id="form-section">
+                <div class="header">
+                    <h1>🎯 Dnevni Check-in</h1>
+                    <p>Vrijeme je za dnevnu evaluaciju!</p>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="form-progress"></div>
+                </div>
+
+                <div class="step-indicator" id="step-indicator">Pitanje 1 od 8</div>
+
+                <!-- Question 1 -->
+                <div class="question active" data-question="1">
+                    <h2>
+                        Jesi li danas donio/la vrijednost stakeholderima?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="3">
+                            <span>Da, itekako! 🚀</span>
+                            <span class="points">+3</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Malo, tu i tamo 😅</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-2">
+                            <span>Kaki stakeholderi? 🤷</span>
+                            <span class="points">-2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 2 -->
+                <div class="question" data-question="2">
+                    <h2>
+                        Jesi li igrao/la PES?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="2">
+                            <span>Da, i pobijedio/la! 🏆</span>
+                            <span class="points">+2</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Da, ali izgubio/la 😢</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-1">
+                            <span>Nisam stigao/la 😞</span>
+                            <span class="points">-1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 3 -->
+                <div class="question" data-question="3">
+                    <h2>
+                        Jesi li podijelio/la znanje s kolegama?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="3">
+                            <span>Da, predavanje sam održao/la! 📚</span>
+                            <span class="points">+3</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Pružio/la hint ili dva 💡</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-2">
+                            <span>Ne dam nikom ništa 🤐</span>
+                            <span class="points">-2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 4 -->
+                <div class="question" data-question="4">
+                    <h2>
+                        Jesi li igrao/la stoni tenis?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="2">
+                            <span>Da, ping pong majstor! 🎾</span>
+                            <span class="points">+2</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Malo, za zagrijavanje 🔥</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-1">
+                            <span>Stol je bio zauzet 😒</span>
+                            <span class="points">-1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 5 -->
+                <div class="question" data-question="5">
+                    <h2>
+                        Jesi li igrao/la čovice?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="2">
+                            <span>Da, i lagana pobjeda! 😈</span>
+                            <span class="points">+2</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Da, gola je voda 💀</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-1">
+                            <span>Nemoš ti nji ni imati 😔</span>
+                            <span class="points">-1</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 6 -->
+                <div class="question" data-question="6">
+                    <h2>
+                        Jesi li se unaprijedio/la osobno i profesionalno?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="3">
+                            <span>Apsolutno, level up! ⬆️</span>
+                            <span class="points">+3</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Dao/la sam neki svoj maksimum 🙃</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-2">
+                            <span>Čekam inspiraciju...🛋️</span>
+                            <span class="points">-2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 7 -->
+                <div class="question" data-question="7">
+                    <h2>
+                        Koliko puta si danas išao/la na kafu?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="3">
+                            <span>5+ puta, networking! ☕</span>
+                            <span class="points">+3</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>2-4 puta, normalno 🙂</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-2">
+                            <span>0-1, radim kao robot 🤖</span>
+                            <span class="points">-2</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Question 8 -->
+                <div class="question" data-question="8">
+                    <h2>
+                        Jesi li ostavio/la kudos u kanal?
+                    </h2>
+                    <div class="options">
+                        <button class="option-btn positive" data-points="3">
+                            <span>Da, šaljem positive vibes! 🌟</span>
+                            <span class="points">+3</span>
+                        </button>
+                        <button class="option-btn neutral" data-points="1">
+                            <span>Lajkao/la sam nešto 👍</span>
+                            <span class="points">+1</span>
+                        </button>
+                        <button class="option-btn negative" data-points="-2">
+                            <span>Ne vjerujem u kudos! 🙄</span>
+                            <span class="points">-2</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results" id="results-section">
+                <div class="results-header">
+                    <div class="emoji" id="result-emoji">📊</div>
+                    <h2 id="result-title">Tvoj Povišica Status</h2>
+                    <p id="result-subtitle">Ukupni napredak kroz dane</p>
+                </div>
+
+                <div class="mega-progress">
+                    <div class="mega-progress-labels">
+                        <span class="low">😰 Ponižica</span>
+                        <span class="high">🎉 Povišica</span>
+                    </div>
+                    <div class="mega-progress-bar">
+                        <div class="mega-progress-fill" id="mega-progress-fill">0%</div>
+                    </div>
+                </div>
+
+                <div class="status-message" id="status-message"></div>
+
+                <div class="daily-score" id="daily-score-section">
+                    <h3>Današnji rezultat</h3>
+                    <div class="score" id="daily-score">+0</div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-box">
+                        <div class="label">Ukupno dana</div>
+                        <div class="value" id="total-days">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="label">Ukupno bodova</div>
+                        <div class="value" id="total-points">0</div>
+                    </div>
+                </div>
+
+                <button class="reset-btn" id="lie-btn">🎉 Dobio/la sam povišicu, resetuj!</button>
+
+            </div>
+        </div>
+
+        <div class="footer">
+            Made with ❤️ for the team
+        </div>
+    </div>
+
+    <div class="confetti" id="confetti"></div>
+
+    <!-- Lie Modal -->
+    <div class="modal-overlay" id="lie-modal">
+        <div class="modal">
+            <div class="modal-emoji">😏</div>
+            <div class="modal-text">Nemoj da lažeš!</div>
+            <button class="modal-btn" id="modal-ok-btn">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // App State
+        const STORAGE_KEY = 'povisica_tracker';
+        const TOTAL_QUESTIONS = 8;
+        const MAX_DAILY_POINTS = 15; // Max possible daily points
+        const POVISICA_THRESHOLD = 100; // Points needed for "povišica" (but it keeps increasing!)
+
+        let state = {
+            currentQuestion: 1,
+            todayScore: 0,
+            history: [], // { date: 'YYYY-MM-DD', points: number }
+            baseThreshold: POVISICA_THRESHOLD
+        };
+
+        // DOM Elements
+        const formSection = document.getElementById('form-section');
+        const resultsSection = document.getElementById('results-section');
+        const formProgress = document.getElementById('form-progress');
+        const stepIndicator = document.getElementById('step-indicator');
+
+        // Initialize app
+        function init() {
+            loadState();
+
+            if (hasAnsweredToday()) {
+                showResults(false);
+            } else {
+                setupQuestions();
+            }
+        }
+
+        // Load state from localStorage
+        function loadState() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                state.history = parsed.history || [];
+                state.baseThreshold = parsed.baseThreshold || POVISICA_THRESHOLD;
+            }
+        }
+
+        // Save state to localStorage
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                history: state.history,
+                baseThreshold: state.baseThreshold
+            }));
+        }
+
+        // Get today's date string
+        function getTodayString() {
+            return new Date().toISOString().split('T')[0];
+        }
+
+        // Check if already answered today
+        function hasAnsweredToday() {
+            const today = getTodayString();
+            return state.history.some(h => h.date === today);
+        }
+
+        // Setup question handlers
+        function setupQuestions() {
+            const questions = document.querySelectorAll('.question');
+
+            questions.forEach(question => {
+                const buttons = question.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    btn.addEventListener('click', () => handleAnswer(btn, question));
+                });
+            });
+
+            updateProgress();
+        }
+
+        // Handle answer selection
+        function handleAnswer(btn, questionEl) {
+            const points = parseInt(btn.dataset.points);
+            state.todayScore += points;
+
+            // Move to next question or show results
+            const nextQuestion = state.currentQuestion + 1;
+
+            if (nextQuestion > TOTAL_QUESTIONS) {
+                // Save today's result
+                state.history.push({
+                    date: getTodayString(),
+                    points: state.todayScore
+                });
+
+                // If user is approaching povišica, move the goalpost!
+                const totalPoints = getTotalPoints();
+                const percentage = getPercentage(totalPoints);
+                if (percentage >= 85) {
+                    state.baseThreshold = Math.round(state.baseThreshold * 1.15);
+                }
+
+                saveState();
+                showResults(true);
+            } else {
+                state.currentQuestion = nextQuestion;
+
+                // Hide current, show next
+                questionEl.classList.remove('active');
+                document.querySelector(`[data-question="${nextQuestion}"]`).classList.add('active');
+
+                updateProgress();
+            }
+        }
+
+        // Update form progress
+        function updateProgress() {
+            const progress = ((state.currentQuestion - 1) / TOTAL_QUESTIONS) * 100;
+            formProgress.style.width = progress + '%';
+            stepIndicator.textContent = `Pitanje ${state.currentQuestion} od ${TOTAL_QUESTIONS}`;
+        }
+
+        // Get total points
+        function getTotalPoints() {
+            return state.history.reduce((sum, h) => sum + h.points, 0);
+        }
+
+        // Get percentage (capped at 95% to make povišica unreachable)
+        function getPercentage(points) {
+            // Minimum 5%, maximum 95%
+            let percentage = (points / state.baseThreshold) * 100;
+            percentage = Math.max(5, Math.min(95, percentage));
+            return percentage;
+        }
+
+        // Show results
+        function showResults(isNewSubmission) {
+            formSection.style.display = 'none';
+            resultsSection.classList.add('active');
+
+            const totalPoints = getTotalPoints();
+            const percentage = getPercentage(totalPoints);
+            const totalDays = state.history.length;
+
+            // Update progress bar
+            const fill = document.getElementById('mega-progress-fill');
+
+            setTimeout(() => {
+                fill.style.width = percentage + '%';
+                fill.textContent = Math.round(percentage) + '%';
+
+                // Set color based on percentage
+                fill.className = 'mega-progress-fill';
+                if (percentage < 30) {
+                    fill.classList.add('danger');
+                } else if (percentage < 60) {
+                    fill.classList.add('warning');
+                } else {
+                    fill.classList.add('good');
+                }
+            }, 300);
+
+            // Status message
+            const statusEl = document.getElementById('status-message');
+            statusEl.className = 'status-message';
+
+            if (percentage < 20) {
+                statusEl.classList.add('otkaz');
+                statusEl.innerHTML = '🚨 IDE OTKAZ! 🚨<br>Hitno poboljšaj performanse!';
+                document.getElementById('result-emoji').textContent = '😱';
+            } else if (percentage < 40) {
+                statusEl.classList.add('otkaz');
+                statusEl.innerHTML = '⚠️ Opasna zona!<br>Ponižica te čeka...';
+                document.getElementById('result-emoji').textContent = '😰';
+            } else if (percentage < 60) {
+                statusEl.classList.add('warning');
+                statusEl.innerHTML = '🤔 Moglo bi bolje...<br>Povišica je daleko!';
+                document.getElementById('result-emoji').textContent = '😐';
+            } else if (percentage < 80) {
+                statusEl.classList.add('ok');
+                statusEl.innerHTML = '👍 Na dobrom si putu!<br>Samo nastavi!';
+                document.getElementById('result-emoji').textContent = '😊';
+            } else {
+                statusEl.classList.add('ok');
+                statusEl.innerHTML = '🌟 Sjajan si!<br>Ali povišica... možda sljedeći put! 😏';
+                document.getElementById('result-emoji').textContent = '🤩';
+            }
+
+            // Today's score
+            const dailyScoreSection = document.getElementById('daily-score-section');
+            if (isNewSubmission) {
+                dailyScoreSection.style.display = 'block';
+                const scoreEl = document.getElementById('daily-score');
+                scoreEl.textContent = (state.todayScore >= 0 ? '+' : '') + state.todayScore;
+                scoreEl.style.color = state.todayScore >= 0 ? '#38ef7d' : '#f5576c';
+            } else {
+                // Already answered today
+                const todayEntry = state.history.find(h => h.date === getTodayString());
+                if (todayEntry) {
+                    dailyScoreSection.style.display = 'block';
+                    const scoreEl = document.getElementById('daily-score');
+                    scoreEl.textContent = (todayEntry.points >= 0 ? '+' : '') + todayEntry.points;
+                }
+                document.getElementById('result-subtitle').textContent = 'Već si danas odgovorio/la!';
+            }
+
+            // Stats
+            document.getElementById('total-days').textContent = totalDays;
+            document.getElementById('total-points').textContent = totalPoints;
+
+            // Confetti for good scores
+            if (isNewSubmission && state.todayScore >= 8) {
+                createConfetti();
+            }
+
+        }
+
+        // Confetti effect
+        function createConfetti() {
+            const container = document.getElementById('confetti');
+            const colors = ['#667eea', '#764ba2', '#38ef7d', '#f2c94c', '#f5576c'];
+
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const piece = document.createElement('div');
+                    piece.className = 'confetti-piece';
+                    piece.style.left = Math.random() * 100 + '%';
+                    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+                    piece.style.borderRadius = Math.random() > 0.5 ? '50%' : '0';
+                    piece.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    container.appendChild(piece);
+
+                    setTimeout(() => piece.remove(), 4000);
+                }, i * 50);
+            }
+        }
+
+
+        // Modal handlers
+        document.getElementById('lie-btn').addEventListener('click', () => {
+            document.getElementById('lie-modal').classList.add('active');
+        });
+
+        document.getElementById('modal-ok-btn').addEventListener('click', () => {
+            document.getElementById('lie-modal').classList.remove('active');
+        });
+
+        document.getElementById('lie-modal').addEventListener('click', (e) => {
+            if (e.target.id === 'lie-modal') {
+                document.getElementById('lie-modal').classList.remove('active');
+            }
+        });
+
+        // Start the app
+        init();
+    </script>
+</body>
+
+</html>
